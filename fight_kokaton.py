@@ -66,7 +66,7 @@ class Bird:
 
     def change_img(self, num: int, screen: pg.Surface):
         """
-        こうかとん画像を切り替え、画面に転送する
+        こうかとん画像を切り替え，画面に転送する
         引数1 num：こうかとん画像ファイル名の番号
         引数2 screen：画面Surface
         """
@@ -93,16 +93,16 @@ class Bird:
         if sum_mv != [0,0]:
             self.dire = sum_mv
         screen.blit(self.img, self.rct)
-    
+
 
 class Beam:
     """
-    ビームのクラス
+    こうかとんが放つビームに関するクラス
     """
     def __init__(self,bird:"Bird"):
         """
         ビーム画像Surfaceを生成する
-        引数 bird：ビームを放つこうかとん
+        引数 bird：ビームを放つこうかとん（Birdインスタンス）
         """
         wi = bird.img.get_width()
         he = bird.img.get_height()
@@ -206,18 +206,18 @@ def main():
     bombs=[Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS) ]    
     score = Score()#スコア初期化
     explosions = []
+    beams=[] #ビームのリスト
     beam = None  # ゲーム初期化時にはビームは存在しない
     
     clock = pg.time.Clock()
     tmr = 0
-    
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                # スペースキー押下でBeamクラスのインスタンス生成   
-                beam = Beam(bird)     
+                # スペースキー押下でBeamクラスのインスタンス生成
+                beams.append(Beam(bird))         
         screen.blit(bg_img, [0, 0])
 
         for bomb in bombs:
@@ -242,7 +242,10 @@ def main():
                         bombs[i] = None  # Bombインスタンスを消滅
                         bird.change_img(6, screen)
                         score.score += 1
-                        
+                        if beams[j] is not None:
+                            yoko, tate = check_bound(beams[j].rct)
+                            if not yoko or not tate:
+                                beams[j] = None 
         bombs = [bomb for bomb in bombs if bomb is not None]
         beams = [beam for beam in beams if beam is not None]
 
