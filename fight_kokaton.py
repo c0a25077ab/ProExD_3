@@ -265,7 +265,10 @@ def main():
 
         score.update(screen)
         pg.display.update()
-
+        if beams[j] is not None:
+            yoko, tate = check_bound(beams[j].rct)
+            if not yoko or not tate:
+                beams[j] = None 
         pg.display.update()
         tmr += 1
         clock.tick(50)
