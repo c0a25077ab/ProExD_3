@@ -66,7 +66,7 @@ class Bird:
 
     def change_img(self, num: int, screen: pg.Surface):
         """
-        こうかとん画像を切り替え，画面に転送する
+        こうかとん画像を切り替え、画面に転送する
         引数1 num：こうかとん画像ファイル名の番号
         引数2 screen：画面Surface
         """
@@ -93,16 +93,16 @@ class Bird:
         if sum_mv != [0,0]:
             self.dire = sum_mv
         screen.blit(self.img, self.rct)
-
+    
 
 class Beam:
     """
-    こうかとんが放つビームに関するクラス
+    ビームのクラス
     """
     def __init__(self,bird:"Bird"):
         """
         ビーム画像Surfaceを生成する
-        引数 bird：ビームを放つこうかとん（Birdインスタンス）
+        引数 bird：ビームを放つこうかとん
         """
         wi = bird.img.get_width()
         he = bird.img.get_height()
@@ -211,6 +211,7 @@ def main():
     
     clock = pg.time.Clock()
     tmr = 0
+    
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
