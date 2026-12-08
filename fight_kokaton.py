@@ -206,7 +206,6 @@ def main():
     bombs=[Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS) ]    
     score = Score()#スコア初期化
     explosions = []
-    beams=[] #ビームのリスト
     beam = None  # ゲーム初期化時にはビームは存在しない
     
     clock = pg.time.Clock()
@@ -217,8 +216,8 @@ def main():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                # スペースキー押下でBeamクラスのインスタンス生成
-                beams.append(Beam(bird))         
+                # スペースキー押下でBeamクラスのインスタンス生成   
+                beam = Beam(bird)     
         screen.blit(bg_img, [0, 0])
 
         for bomb in bombs:
@@ -243,10 +242,7 @@ def main():
                         bombs[i] = None  # Bombインスタンスを消滅
                         bird.change_img(6, screen)
                         score.score += 1
-                        if beams[j] is not None:
-                            yoko, tate = check_bound(beams[j].rct)
-                            if not yoko or not tate:
-                                beams[j] = None 
+                        
         bombs = [bomb for bomb in bombs if bomb is not None]
         beams = [beam for beam in beams if beam is not None]
 
