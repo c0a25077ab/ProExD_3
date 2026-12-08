@@ -63,7 +63,6 @@ class Bird:
         #direction
         self.dire = (+5, 0)
 
-
     def change_img(self, num: int, screen: pg.Surface):
         """
         こうかとん画像を切り替え，画面に転送する
