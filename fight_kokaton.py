@@ -189,8 +189,8 @@ def main():
     # bomb = Bomb((255, 0, 0), 10)
     bombs=[Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS) ]    
     score = Score()#スコア初期化
-    #爆発２
     explosions = []
+    beams=[] #ビームのリスト
     beam = None  # ゲーム初期化時にはビームは存在しない
     
     clock = pg.time.Clock()
@@ -201,7 +201,7 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beams.append(Beam(bird))         
         screen.blit(bg_img, [0, 0])
 
         for bomb in bombs:
@@ -211,16 +211,22 @@ def main():
                 pg.display.update()
                 time.sleep(1)
                 return
-            
-        for i in range(len(bombs)):
-            if beam is not None:
-                if beam.rct.colliderect(bombs[i].rct):
-                    beam = None  # Beamインスタンスを消滅
-                    bombs[i] = None 
-                    bird.change_img(6, screen)
-                    score.score+=1
-                    pg.display.update()
 
+            #ビームと爆弾の衝突
+        for i in range(len(bombs)):
+            for j in range(len(beams)):
+                if bombs[i] is not None and beams[j] is not None:
+                    if beams[j].rct.colliderect(bombs[i].rct):
+                        beams[j] = None  # Beamインスタンスを消滅
+                        bombs[i] = None 
+                        bird.change_img(6, screen)
+                        score.score+=1
+                        pg.display.update()
+                if beams[j] is not None:
+                    yoko, tate = check_bound(beams[j].rct)
+                    if not yoko or not tate:
+                        beams[j] = None 
+                        print("ビームが消えました")
 
         # #爆発３
         # if beam.rct.colliderect(bomb.rct):
@@ -231,15 +237,17 @@ def main():
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None and bomb is not None:
+
+        beams = [beam for beam in beams if beam is not None]
+        for beam in beams:
             beam.update(screen)
 
         bombs = [bomb for bomb in bombs if bomb is not None]
         for bomb in bombs:
             if bomb is not None:
                 bomb.update(screen)
-        score.update(screen)#スコア更新
 
+        score.update(screen)#スコア更新
         pg.display.update()
         tmr += 1
         clock.tick(50)
