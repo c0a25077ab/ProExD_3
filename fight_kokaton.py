@@ -207,6 +207,8 @@ def main():
                 if beam.rct.colliderect(bomb.rct):
                     beam = None  # Beamインスタンスを消滅
                     bomb = None 
+                    bird.change_img(6, screen)
+                    pg.display.update()
         if bomb is not None:
             if bird.rct.colliderect(bomb.rct):
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
