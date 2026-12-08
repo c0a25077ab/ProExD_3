@@ -156,7 +156,8 @@ class Bomb:
             self.vy *= -1
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
-        
+    
+      
 class Score:
     """
     打ち落とした爆弾の数を表示するスコアに関するクラス
