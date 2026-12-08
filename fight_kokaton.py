@@ -3,11 +3,13 @@ import random
 import sys
 import time
 import pygame as pg
+import math
 
 
 WIDTH = 1100  # ゲームウィンドウの幅
 HEIGHT = 650  # ゲームウィンドウの高さ
 NUM_OF_BOMBS = 5 #爆弾の数
+
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
@@ -57,10 +59,14 @@ class Bird:
         self.img = __class__.imgs[(+5, 0)]
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
+        
+        #direction
+        self.dire = (+5, 0)
+
 
     def change_img(self, num: int, screen: pg.Surface):
         """
-        こうかとん画像を切り替え，画面に転送する
+        こうかとん画像を切り替え、画面に転送する
         引数1 num：こうかとん画像ファイル名の番号
         引数2 screen：画面Surface
         """
@@ -83,23 +89,33 @@ class Bird:
             self.rct.move_ip(-sum_mv[0], -sum_mv[1])
         if not (sum_mv[0] == 0 and sum_mv[1] == 0):
             self.img = __class__.imgs[tuple(sum_mv)]
+        #direction
+        if sum_mv != [0,0]:
+            self.dire = sum_mv
         screen.blit(self.img, self.rct)
-
+    
 
 class Beam:
     """
-    こうかとんが放つビームに関するクラス
+    ビームのクラス
     """
     def __init__(self,bird:"Bird"):
         """
         ビーム画像Surfaceを生成する
-        引数 bird：ビームを放つこうかとん（Birdインスタンス）
+        引数 bird：ビームを放つこうかとん
         """
-        self.img = pg.image.load(f"fig/beam.png")
-        self.rct = self.img.get_rect()
-        self.rct.centery = bird.rct.centery
-        self.rct.left =   bird.rct.right
+        wi = bird.img.get_width()
+        he = bird.img.get_height()
+
         self.vx, self.vy = +5, 0
+        #direction
+        self.vx,self.vy = bird.dire 
+        kakudo = math.degrees(math.atan2(-self.vx, -self.vy))
+        self.img = pg.transform.rotozoom(pg.image.load("fig/beam.png"), kakudo + 90, 1.0)
+        self.rct = self.img.get_rect()
+
+        self.rct.centerx = bird.rct.centerx + wi * self.vx / 5
+        self.rct.centery =  bird.rct.centery + he * self.vy / 5
 
     def update(self, screen: pg.Surface):
         """
@@ -156,7 +172,7 @@ class Score:
         self.img = self.fonto.render(f"Score: {self.score}", True, (0, 0, 255))  # ここも self.img にする
         screen.blit(self.img, self.rct)
 
-#爆発１
+
 class Explosion:
     """
     爆発に関するクラス
@@ -195,6 +211,7 @@ def main():
     
     clock = pg.time.Clock()
     tmr = 0
+    
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -208,46 +225,46 @@ def main():
             if bird.rct.colliderect(bomb.rct):
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
                 bird.change_img(8, screen)
+                fonto = pg.font.Font(None, 80)
+                txt = fonto.render("Game Over", True, (255, 0, 0))
+                screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
                 pg.display.update()
                 time.sleep(1)
                 return
 
-            #ビームと爆弾の衝突
-        for i in range(len(bombs)):
-            for j in range(len(beams)):
-                if bombs[i] is not None and beams[j] is not None:
-                    if beams[j].rct.colliderect(bombs[i].rct):
-                        beams[j] = None  # Beamインスタンスを消滅
-                        bombs[i] = None 
-                        bird.change_img(6, screen)
-                        score.score+=1
-                        pg.display.update()
-                if beams[j] is not None:
-                    yoko, tate = check_bound(beams[j].rct)
-                    if not yoko or not tate:
-                        beams[j] = None 
-                        print("ビームが消えました")
+            # ビームと爆弾の衝突判定
+        for i, bomb in enumerate(bombs):
+            for j, beam in enumerate(beams):
+                if bomb is not None and beam is not None:
+                    if beam.rct.colliderect(bomb.rct):
+                        explosions.append(Explosion(bomb))  # 爆発インスタンス
 
-        # #爆発３
-        # if beam.rct.colliderect(bomb.rct):
-        #     explosions.append(Explosion(bomb))
-        # explosions = [exp for exp in explosions if exp.life > 0]
-        # for exp in explosions:
-        #     exp.update(screen)
+                        beams[j] = None  # Beamインスタンスを消滅
+                        bombs[i] = None  # Bombインスタンスを消滅
+                        bird.change_img(6, screen)
+                        score.score += 1
+                        if beams[j] is not None:
+                            yoko, tate = check_bound(beams[j].rct)
+                            if not yoko or not tate:
+                                beams[j] = None 
+        bombs = [bomb for bomb in bombs if bomb is not None]
+        beams = [beam for beam in beams if beam is not None]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-
-        beams = [beam for beam in beams if beam is not None]
         for beam in beams:
             beam.update(screen)
-
-        bombs = [bomb for bomb in bombs if bomb is not None]
         for bomb in bombs:
-            if bomb is not None:
-                bomb.update(screen)
+            bomb.update(screen)
+        
+        # 爆発の更新
+        explosions = [exp for exp in explosions if exp.life > 0]
+        for exp in explosions:
+            exp.update(screen)
 
-        score.update(screen)#スコア更新
+        score.update(screen)
+        pg.display.update()
+
         pg.display.update()
         tmr += 1
         clock.tick(50)
