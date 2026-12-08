@@ -110,8 +110,7 @@ class Beam:
         self.vx, self.vy = +5, 0
         #direction
         self.vx,self.vy = bird.dire 
-        kakudo=math.degrees(math.atan2(-self.vx, -self.vy))
-        # kakudo2=math.degrees(kakudo)
+        kakudo = math.degrees(math.atan2(-self.vx, -self.vy))
         self.img = pg.transform.rotozoom(pg.image.load("fig/beam.png"), kakudo + 90, 1.0)
         self.rct = self.img.get_rect()
 
